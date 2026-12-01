@@ -1,0 +1,16 @@
+# Итоговые и конфигурационные файлы
+.env
+bin/
+*.log
+
+# Идентификатор сборки и профили
+*.exe
+*.test
+*.out
+
+# Средства разработки
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/

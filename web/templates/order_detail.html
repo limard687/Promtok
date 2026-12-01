@@ -1,0 +1,144 @@
+{{define "page"}}{{template "header" .}}
+{{with .Data.Order}}
+<section class="card">
+  <h1 class="page-title">Заказ №{{.Number}}</h1>
+    <div class="detail-grid">
+    <div class="detail-row"><span class="detail-label">Дата заказа:</span> {{date .OrderDate}}</div>
+    <div class="detail-row"><span class="detail-label">Статус:</span> <span class="status">{{.Status}}</span></div>
+  </div>
+
+  <h2 class="section-title">Состав заказа</h2>
+  {{if .Items}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Товарная позиция</th>
+        <th>Размер</th>
+        <th>Количество</th>
+        <th>Цена за единицу</th>
+        <th>Итого по позиции</th>
+        {{if $.Data.CanManage}}<th></th>{{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Items}}
+      <tr>
+        <td><a href="/products/{{.ModelID}}?order={{$.Data.Order.ID}}">{{.ModelName}}</a><br><span class="muted small">{{.Brand}}</span></td>
+        <td>{{.SizeName}}</td>
+        <td>{{.Quantity}}</td>
+        <td>{{money .UnitPrice}}</td>
+        <td>{{money (mul .UnitPrice .Quantity)}}</td>
+        {{if $.Data.CanManage}}
+        <td>
+          <form method="post" action="/orders/{{$.Data.Order.ID}}/items/{{.ID}}/delete" class="inline-form"
+                onsubmit="return confirm('Удалить позицию из заказа? Количество будет возвращено на склад.');">
+            <button type="submit" class="btn btn-danger btn-small">Удалить</button>
+          </form>
+        </td>
+        {{end}}
+      </tr>
+      {{end}}
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="4">Итоговая сумма по заказу</td>
+        <td colspan="{{if $.Data.CanManage}}2{{else}}1{{end}}"><strong>{{money $.Data.Order.Total}}</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+  {{else}}
+  <p class="muted">В заказе нет товарных позиций.</p>
+  {{end}}
+
+  {{if $.Data.CanManage}}
+  <h2 class="section-title">Добавить позицию из каталога</h2>
+  <form class="form form-inline" method="get" action="/">
+    <input type="hidden" name="order" value="{{$.Data.Order.ID}}">
+    <button type="submit" class="btn">Найти в каталоге</button>
+  </form>
+  <p class="muted small">Выберите товар в каталоге — форма просмотра откроется с возможностью добавления в этот заказ.</p>
+  {{end}}
+
+  {{if $.Data.CanEditDates}}
+  <h2 class="section-title">Редактирование даты заказа (Администратор)</h2>
+  <form method="post" action="/orders/{{$.Data.Order.ID}}/date" class="form form-inline"
+        onsubmit="return confirm('Изменить дату и время заказа? Изменение подтвердится системой после сохранения.');">
+    <label class="field field-inline">
+      <span class="field-label">Дата и время заказа</span>
+      <input type="datetime-local" name="order_datetime" value="{{datetimeLocal .OrderDate}}" required>
+    </label>
+    <button type="submit" class="btn">Изменить дату и время</button>
+  </form>
+  <p class="muted small">Дата и время заказа изменяются одновременно. После сохранения система подтвердит изменение.</p>
+  {{end}}
+
+  {{if eq .Status "отменён"}}
+  {{if or $.Data.IsOwner $.Data.CanManage}}
+  <h2 class="section-title">Статус заказа</h2>
+  <p class="flash flash-warning" role="alert">
+    <span class="flash-icon">⚠</span>
+    <span class="flash-body"><strong class="flash-title">Заказ отменён</strong>
+    <span class="flash-text">{{if .CancelReason}}Причина отмены: {{.CancelReason}}{{else}}Причина отмены не указана.{{end}}</span></span>
+  </p>
+  {{end}}
+  {{else if $.Data.CanManage}}
+  {{if ne .Status "готов к выдаче"}}
+  <h2 class="section-title">Статус заказа</h2>
+  <form method="post" action="/orders/{{$.Data.Order.ID}}/status" class="form" id="status-form"
+        onsubmit="return confirm('Изменить статус заказа?');">
+    <label class="field field-inline">
+      <span class="field-label">Новый статус</span>
+      <select name="status" id="status-select">
+        {{range $.Data.StatusOptions}}
+        <option value="{{.}}" {{if eq $.Data.Order.Status .}}selected{{end}}>{{.}}</option>
+        {{end}}
+      </select>
+    </label>
+
+    {{if $.Data.CanManage}}
+    <label class="field" id="cancel-reason-field" hidden>
+      <span class="field-label">Причина отмены (обязательна)</span>
+      <select name="reason" id="cancel-reason-select">
+        <option value="">— выберите причину отказа —</option>
+        {{range $.Data.CancelReasons}}
+        <option value="{{.}}">{{.}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="field" id="cancel-reason-other-field" hidden>
+      <span class="field-label">Своя причина отказа</span>
+      <input type="text" name="reason_custom" id="reason-custom" placeholder="Опишите причину отказа">
+    </label>
+    {{end}}
+
+    <button type="submit" class="btn">Изменить статус</button>
+  </form>
+  <script>
+    (function () {
+      var statusSelect = document.getElementById("status-select");
+      var reasonField = document.getElementById("cancel-reason-field");
+      var reasonSelect = document.getElementById("cancel-reason-select");
+      var otherField = document.getElementById("cancel-reason-other-field");
+      if (!statusSelect) { return; }
+      var reasonCustom = document.getElementById("reason-custom");
+
+      function syncCancel() {
+        var isCancel = statusSelect.value === "{{$.Data.StatusCancelled}}";
+        if (reasonField) { reasonField.hidden = !isCancel; }
+      }
+      function syncOther() {
+        var isOther = reasonSelect && reasonSelect.value === "{{$.Data.CancelReasonOther}}";
+        if (otherField) { otherField.hidden = !isOther; }
+        if (reasonCustom) { reasonCustom.required = isOther; }
+      }
+      statusSelect.addEventListener("change", syncCancel);
+      if (reasonSelect) { reasonSelect.addEventListener("change", syncOther); }
+      syncCancel();
+      syncOther();
+    })();
+  </script>
+  {{end}}
+  {{end}}
+</section>
+{{end}}
+{{template "footer" .}}{{end}}

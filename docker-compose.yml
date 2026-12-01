@@ -1,0 +1,22 @@
+# Локальная среда разработки: PostgreSQL для системы Promtok.
+# Запуск: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: promtok-postgres
+    environment:
+      POSTGRES_USER: promtok
+      POSTGRES_PASSWORD: promtok
+      POSTGRES_DB: promtok
+    ports:
+      - "5432:5432"
+    volumes:
+      - promtok-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promtok -d promtok"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  promtok-pgdata:

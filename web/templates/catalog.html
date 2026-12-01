@@ -1,0 +1,76 @@
+{{define "page"}}{{template "header" .}}
+<section class="catalog">
+  <h1 class="page-title">Каталог обуви</h1>
+
+  <div class="toolbar">
+    <label class="field field-inline">
+      <span class="field-label">Поиск</span>
+      <input type="text" id="catalog-search" placeholder="По наименованию и описанию" autocomplete="off">
+    </label>
+    <label class="field field-inline">
+      <span class="field-label">Категория</span>
+      <select id="catalog-category">
+        <option value="0">Все категории</option>
+        {{range .Data.Categories}}
+        <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="field field-inline">
+      <span class="field-label">Сортировка по цене</span>
+      <select id="catalog-sort">
+        <option value="">По наименованию</option>
+        <option value="price_asc">Цена (возрастание)</option>
+        <option value="price_desc">Цена (убывание)</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Список товаров по макете: каждая строка — блок с изображением
+       слева и блоком полей справа:
+       1) Наименование | Производство
+       2) Категория | Цена со скидки
+       3) Количество
+       4) Состав. Вся карточки кликабельна — переход к товару, где можно добавить товар в заказ. -->
+  <ul class="catalog-list" id="catalog-list" data-order-id="{{.Data.OrderID}}">
+    {{range .Data.Items}}
+    <li class="catalog-row {{if .LowStock}}catalog-row-low{{end}}">
+      <a class="catalog-card" href="/products/{{.ModelID}}{{if $.Data.OrderID}}?order={{$.Data.OrderID}}{{end}}">
+        <div class="row-image">
+          {{if .ImagePath}}<img src="{{.ImagePath}}" alt="{{.Name}}">{{else}}<img src="/static/img/picture.png" alt="Изображение отсутствует" class="product-thumb">{{end}}
+        </div>
+        <div class="row-fields">
+          <div class="fields-main">
+            <div class="field-line">
+              <span class="field-label">Наименование:</span>
+              <span class="field-value-strong">{{.Name}}</span>
+            </div>
+            <div class="field-line">
+              <span class="field-label">Производство:</span>
+              <span class="field-value">{{.Brand}}</span>
+            </div>
+            <div class="field-line">
+              <span class="field-label">Категория:</span>
+              <span class="field-value">{{.CategoryName}}</span>
+            </div>
+            <div class="field-line">
+              <span class="field-label">Количество:</span>
+              <span class="quantity {{if .LowStock}}quantity-low{{else}}quantity-ok{{end}}">{{.QuantityLabel}}</span>
+            </div>
+            <div class="field-line">
+              <span class="field-label">Состав:</span>
+              <span class="field-value">{{.Composition}}</span>
+            </div>
+          </div>
+          <div class="row-price">
+            <span class="field-label">Цена со скидки:</span>
+            <span class="price-value">{{money .PriceWithDiscount}}</span>
+          </div>
+        </div>
+      </a>
+    </li>
+    {{end}}
+  </ul>
+  <p id="catalog-empty" class="muted hidden">Ничего не найдено по выбранным параметрам.</p>
+</section>
+{{template "footer" .}}{{end}}

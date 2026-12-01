@@ -1,0 +1,35 @@
+{{define "page"}}{{template "header" .}}
+<section class="card">
+  <h1 class="page-title">Заказы</h1>
+  {{if .Data.IsAdmin}}<p class="muted">Список всех заказов системы: дата заказа, ФИО клиента и итоговая сумма.</p>
+  {{else}}<p class="muted">История ваших заказов.</p>{{end}}
+  {{if .Data.Orders}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Номер</th>
+        <th>Дата заказа</th>
+        <th>ФИО клиента</th>
+        <th>Статус</th>
+        <th>Итого</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Data.Orders}}
+      <tr>
+        <td><a href="/orders/{{.ID}}" class="order-link">{{.Number}}</a></td>
+        <td>{{date .OrderDate}}</td>
+        <td>{{.ClientFIO}}</td>
+        <td><span class="status">{{.Status}}</span></td>
+        <td>{{money .Total}}</td>
+        <td><a class="btn btn-small" href="/orders/{{.ID}}">Открыть</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Заказов пока нет.</p>
+  {{end}}
+</section>
+{{template "footer" .}}{{end}}

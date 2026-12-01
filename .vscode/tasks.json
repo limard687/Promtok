@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Запуск сервера",
+      "type": "shell",
+      "command": "go run ./cmd/server",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Настройка (.env)",
+      "type": "shell",
+      "command": "go run ./cmd/setup",
+      "group": "build"
+    },
+    {
+      "label": "Сборка",
+      "type": "shell",
+      "command": "go build -o bin/promtok ./cmd/server",
+      "group": "build"
+    },
+    {
+      "label": "Тесты",
+      "type": "shell",
+      "command": "go test -race ./...",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Проверка (vet)",
+      "type": "shell",
+      "command": "go vet ./...",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "PostgreSQL в Docker",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "group": "build"
+    }
+  ]
+}

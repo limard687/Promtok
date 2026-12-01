@@ -1,0 +1,49 @@
+{{define "page"}}{{template "header" .}}
+{{with .Data.Product}}
+<section class="card">
+  <h1 class="page-title">{{.Name}}</h1>
+  <div class="product-detail">
+    <div class="product-detail-image">
+      {{if .ImagePath}}<img src="{{.ImagePath}}" alt="{{.Name}}">{{else}}<img src="/static/img/picture.png" alt="Изображение отсутствует" class="placeholder">{{end}}
+    </div>
+    <div class="product-detail-info">
+      <div class="detail-row"><span class="detail-label">Категория:</span> {{.CategoryName}}</div>
+      <div class="detail-row"><span class="detail-label">Производство:</span> {{.Brand}}</div>
+      <div class="detail-row"><span class="detail-label">Цена со скидки:</span> <strong class="price">{{money .PriceWithDiscount}}</strong></div>
+      <div class="detail-row"><span class="detail-label">Состав:</span> {{.Composition}}</div>
+      <div class="detail-row"><span class="detail-label">Количество пар:</span> {{.QuantityLabel}}{{if .LowStock}} <span class="low-stock-badge">мало товара</span>{{end}}</div>
+      <p class="detail-description">{{.Description}}</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Размерный ряд</h2>
+  <p class="muted">Доступные для заказа размеры: {{if .Sizes}}{{range $i, $s := .Sizes}}{{if $i}}, {{end}}{{$s.SizeName}}{{end}}{{else}}нет доступных размеров{{end}}</p>
+
+  {{if .Sizes}}
+  <form method="post" action="{{if $.Data.OrderID}}/orders/{{$.Data.OrderID}}/add{{else}}/orders{{end}}" class="form form-inline" id="order-form">
+    <label class="field field-inline">
+      <span class="field-label">Размер</span>
+      <select name="size_id" required>
+        <option value="">— выберите размер —</option>
+        {{range .Sizes}}
+        <option value="{{.SizeID}}">{{.SizeName}} ({{.Quantity}} шт)</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="field field-inline">
+      <span class="field-label">Количество</span>
+      <input type="number" name="quantity" min="1" max="10" value="1" required>
+    </label>
+    <input type="hidden" name="model_id" value="{{.ModelID}}">
+    <button type="submit" class="btn btn-primary">{{if $.Data.OrderID}}Добавить в заказ №{{$.Data.OrderID}}{{else}}Оформить заказ{{end}}</button>
+  </form>
+  {{else}}
+  <p class="flash flash-warning" role="alert">
+    <span class="flash-icon">⚠</span>
+    <span class="flash-body"><strong class="flash-title">Предупреждение</strong>
+    <span class="flash-text">Нет доступных для заказа размеров данной модели.</span></span>
+  </p>
+  {{end}}
+</section>
+{{end}}
+{{template "footer" .}}{{end}}

@@ -1,0 +1,15 @@
+{{define "page"}}{{template "header" .}}
+<section class="card card-narrow">
+  <h1 class="page-title">Вход в систему Promtok</h1>
+  <p class="muted">Для оформления заказа требуется авторизация. Вход производится по логину из списка пользователей системы, пароль вводить не требуется.</p>
+  <form method="post" action="/login" class="form" id="login-form">
+    <label class="field">
+      <span class="field-label">Логин</span>
+      <input type="text" name="login" id="login" required autocomplete="username"
+             placeholder="Укажите логин из списка пользователей">
+    </label>
+    <button type="submit" class="btn btn-primary">Войти</button>
+  </form>
+  <p class="muted small">Доступные логины: client, manager, admin.</p>
+</section>
+{{template "footer" .}}{{end}}

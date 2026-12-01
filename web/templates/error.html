@@ -1,0 +1,13 @@
+{{define "page"}}{{template "header" .}}
+<section class="card card-narrow">
+  <h1 class="page-title">Ошибка</h1>
+  <div class="flash flash-error" role="alert">
+    <span class="flash-icon">✗</span>
+    <span class="flash-body">
+      <strong class="flash-title">Ошибка</strong>
+      <span class="flash-text">{{if .Flash}}{{.Flash.Text}}{{else}}Произошла ошибка системы.{{end}}</span>
+    </span>
+  </div>
+  <a class="btn btn-primary" href="/">В каталог</a>
+</section>
+{{template "footer" .}}{{end}}
